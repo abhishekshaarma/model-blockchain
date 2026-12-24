@@ -52,6 +52,13 @@ public:
                 return false;
             }
 
+            // check transactions were not changed after mining
+            if (!curr.isMerkleRootValid())
+            {
+                std::cout << "  [INVALID] block " << i << " merkle root mismatch\n";
+                return false;
+            }
+
             // check chain linkage
             if (curr.prevHash_ != prev.blockHash_)
             {
@@ -70,3 +77,6 @@ public:
             b.print();
         std::cout << "================================\n";
         std::cout << "Chain valid: "
+                  << (isChainValid() ? "YES" : "NO") << "\n";
+    }
+};
