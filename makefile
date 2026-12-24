@@ -1,5 +1,5 @@
 CXX      = g++
-CXXFLAGS = -std=c++17 -Wall -O2
+CXXFLAGS = -std=c++17 -Wall -O2 -Iincludes
 LIBS     = -lssl -lcrypto
 
 SRC = src/FieldElement.cpp \
@@ -7,12 +7,12 @@ SRC = src/FieldElement.cpp \
       src/ScalarMul.cpp
 
 # Part 1 -- benchmark binary
-bench: main_bench.cpp $(SRC)
-	$(CXX) $(CXXFLAGS) main_bench.cpp $(SRC) -o bench $(LIBS)
+bench: mainbenchmark.cpp src/Benchmark.cpp $(SRC)
+	$(CXX) $(CXXFLAGS) mainbenchmark.cpp src/Benchmark.cpp $(SRC) -o bench $(LIBS)
 
 # Part 2 -- blockchain demo binary
-chain: main_chain.cpp $(SRC)
-	$(CXX) $(CXXFLAGS) main_chain.cpp $(SRC) -o chain $(LIBS)
+chain: mainchain.cpp $(SRC)
+	$(CXX) $(CXXFLAGS) mainchain.cpp $(SRC) -o chain $(LIBS)
 
 # build both
 all: bench chain
