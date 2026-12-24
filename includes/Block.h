@@ -55,11 +55,27 @@ public:
         return sha256(blockData());
     }
 
+    // merkle root of the transactions currently in this block
+    std::string calculateMerkleRoot() const
+    {
+        MerkleTree tree;
+        for (const auto& t : transactions_)
+        {
+            std::string s = t.senderKey   + "->" +
+                            t.receiverKey + ":" +
+                            std::to_string(t.amount);
+            tree.addTransaction(s);
+        }
+
+        return tree.buildRoot();
+    }
+
     // proof of work -- mine until hash starts with difficulty zeros
     void mine(int difficulty)
     {
         std::string target(difficulty, '0');
         nonce_ = 0;
+        blockHash_ = calculateHash();   // fields may have changed since last hash
 
         std::cout << "Mining block " << index_ << " ";
 
@@ -105,16 +121,7 @@ public:
         signatures_.push_back(sig);
 
         // rebuild merkle root with new transaction
-        MerkleTree tree;
-        for (const auto& t : transactions_)
-        {
-            std::string s = t.senderKey   + "->" +
-                            t.receiverKey + ":" +
-                            std::to_string(t.amount);
-            tree.addTransaction(s);
-        }
-
-        merkleRoot_ = tree.buildRoot();
+        merkleRoot_ = calculateMerkleRoot();
         blockHash_  = calculateHash();
 
         return true;
@@ -124,6 +131,12 @@ public:
     bool isHashValid() const
     {
         return blockHash_ == calculateHash();
+    }
+
+    // check transactions still match the stored merkle root
+    bool isMerkleRootValid() const
+    {
+        return merkleRoot_ == calculateMerkleRoot();
     }
 
     void print() const
