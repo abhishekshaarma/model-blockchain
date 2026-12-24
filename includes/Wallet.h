@@ -95,8 +95,8 @@ struct Signature
 class ECDSA
 {
 public:
-    // curve order -- for demo we use the same prime as field
-    // in real secp256k1 the order is a different large prime
+    // order of the generator point G -- must be prime, and is not the field prime
+    // set it with setOrder() to match the curve and G in use
     static ull order_;
 
     static void setOrder(ull order)
@@ -192,4 +192,4 @@ public:
 
 // define static members
 inline ECPoint Wallet::G_  = ECPoint();
-inline ull     ECDSA::order_ = 2147483647ULL;
+inline ull     ECDSA::order_ = 2147505293ULL;
